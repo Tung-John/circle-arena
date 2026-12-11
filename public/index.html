@@ -116,7 +116,7 @@ const SKINS = ['#f1c9a5','#e0ac84','#c68642','#8d5524','#ffdbb4'];
 const STYLES = ['Short hair','Cap','Helmet','Mohawk','Headband','Sunglasses','Afro'];
 
 const PR = 18, SPEED = 230, BSPEED = 950, BLIFE = 0.8, FIRE_CD = 0.2;
-const BOOST_MUL = 1.5, SWAMP_MUL = 0.45, MAXAMMO = 120;
+const BOOST_MUL = 1.5, SWAMP_MUL = 0.45, MAXAMMO = 40;
 let maxHp = 100;
 const PKCOL = ['#facc15', '#fb7185', '#22d3ee'];
 const STEP = 1 / 60;
@@ -395,6 +395,7 @@ const Snd = (() => {
     hurt: (v) => { tone({ f: 150, f2: 60, type: 'square', dur: 0.2, vol: 0.32 * v }); noise({ dur: 0.12, vol: 0.3 * v, lp: 1800 }); },
     death: (v, p) => { tone({ f: 320, f2: 40, type: 'sawtooth', dur: 0.55, vol: 0.4 * v, pan: p }); noise({ dur: 0.4, vol: 0.35 * v, lp: 1500, pan: p }); },
     empty: (v) => { tone({ f: 130, type: 'square', dur: 0.05, vol: 0.25 * v }); noise({ dur: 0.03, vol: 0.2 * v, hp: 2000 }); },
+    spawn: (v, p) => { tone({ f: 1250, dur: 0.07, vol: 0.14 * v, pan: p }); tone({ f: 1750, dur: 0.1, vol: 0.12 * v, delay: 0.06, pan: p }); },
     pickAmmo: (v) => { tone({ f: 700, type: 'triangle', dur: 0.07, vol: 0.3 * v }); tone({ f: 1050, type: 'triangle', dur: 0.1, vol: 0.3 * v, delay: 0.06 }); },
     pickHeal: (v) => { [523, 659, 784].forEach((f, i) => tone({ f, dur: 0.14, vol: 0.3 * v, delay: i * 0.09 })); },
     pickBoost: (v) => { tone({ f: 200, f2: 1400, type: 'sawtooth', dur: 0.35, vol: 0.2 * v }); },
@@ -568,7 +569,7 @@ function onState(m) {
       if (i >= 0) { burst(localB[i].x + localB[i].vx * (performance.now() - localB[i].t0) / 1000, localB[i].y + localB[i].vy * (performance.now() - localB[i].t0) / 1000, '#fff', 4); localB.splice(i, 1); }
     }
   }
-  for (const k of m.np) pmap.set(k[0], { type: k[1], x: k[2], y: k[3] });
+  for (const k of m.np) { pmap.set(k[0], { type: k[1], x: k[2], y: k[3] }); if (phase === 'play') { burst(k[2], k[3], PKCOL[k[1]], 7); Snd.at('spawn', k[2], k[3], 0.5); } }
   for (const id of m.rp) { const k = pmap.get(id); if (k) { burst(k.x, k.y, PKCOL[k.type], 8); pmap.delete(id); const lp = listenerPos(); if (Math.hypot(k.x - lp.x, k.y - lp.y) < 70) Snd.play(['pickAmmo', 'pickHeal', 'pickBoost'][k.type], 1); } }
   updateOverlays();
 }
@@ -1013,7 +1014,7 @@ function drawHud(now) {
     const am = localAmmo();
     const ax = W / 2 - 130, ay = H - 26;
     ctx.fillStyle = 'rgba(10,18,14,.75)'; ctx.fillRect(ax - 3, ay - 3, 266, 22);
-    ctx.fillStyle = am === 0 ? '#ef4444' : am <= 12 ? '#f59e0b' : '#facc15'; ctx.fillRect(ax, ay, 260 * Math.min(1, am / MAXAMMO), 16);
+    ctx.fillStyle = am === 0 ? '#ef4444' : am <= 8 ? '#f59e0b' : '#facc15'; ctx.fillRect(ax, ay, 260 * Math.min(1, am / MAXAMMO), 16);
     ctx.textAlign = 'center'; ctx.font = '800 12px system-ui'; ctx.fillStyle = am === 0 ? '#fff' : '#3b2a05';
     ctx.fillText(`AMMO ${am} / ${MAXAMMO}`, W / 2, ay + 12);
     ctx.font = '800 15px system-ui';

@@ -24,16 +24,17 @@ const BDMG = 18;
 const FIRE_CD = 0.2;
 const MAXHP = 300;
 const MAX_LAG_MS = 300;
-const MAXAMMO = 120;
+const MAXAMMO = 40;
+const AMMO_REGEN = 1;
 const BOOST_MUL = 1.5;
 const BOOST_STEPS = 360;
 const SWAMP_MUL = 0.45;
-const START_AMMO = 60;
-const AMMO_PACK = 30;
+const START_AMMO = 25;
+const AMMO_PACK = 12;
 const HEAL_PACK = 90;
 const PICK_R = PR + 16;
-const MAX_PICKUPS = 26;
-const PK_RESPAWN = 5;
+const MAX_PICKUPS = 30;
+const PK_RESPAWN = 2.5;
 const HIST_MS = 700;
 
 const LOBBY_CD = 3;
@@ -223,6 +224,7 @@ function startRound() {
     p.kills = 0;
     p.cd = 0;
     p.ammo = START_AMMO;
+    p.regen = 0;
     p.boost = 0;
     p.q = [];
     p.last = null;
@@ -236,9 +238,9 @@ function startRound() {
   remB = [];
   pickups = [];
   pkTimer = 0;
-  for (let i = 0; i < 16; i++) spawnRandomPickup(0, false);
-  for (let i = 0; i < 8; i++) spawnRandomPickup(1, false);
-  for (let i = 0; i < 6; i++) spawnRandomPickup(2, false);
+  for (let i = 0; i < 14; i++) spawnRandomPickup(0, false);
+  for (let i = 0; i < 10; i++) spawnRandomPickup(1, false);
+  for (let i = 0; i < 4; i++) spawnRandomPickup(2, false);
   newPk = [];
   remPk = [];
   winner = null;
@@ -467,7 +469,7 @@ function simulate() {
   pkTimer += DT;
   if (pkTimer >= PK_RESPAWN) {
     pkTimer = 0;
-    if (pickups.length < MAX_PICKUPS) spawnRandomPickup(((r) => (r < 0.5 ? 0 : r < 0.8 ? 1 : 2))(Math.random()), true);
+    if (pickups.length < MAX_PICKUPS) spawnRandomPickup(((r) => (r < 0.45 ? 0 : r < 0.85 ? 1 : 2))(Math.random()), true);
   }
   const dps = 8 + Math.min(zone.idx, 5) * 5;
   const tEnd = simT + DTMS;
@@ -476,6 +478,16 @@ function simulate() {
     if (!p.inGame || !p.alive) continue;
     if (p.bot) botThink(p);
     else humanSteps(p);
+
+    if (p.ammo < MAXAMMO) {
+      p.regen = (p.regen || 0) + DT;
+      if (p.regen >= AMMO_REGEN) {
+        p.regen -= AMMO_REGEN;
+        p.ammo++;
+      }
+    } else {
+      p.regen = 0;
+    }
 
     for (let i = pickups.length - 1; i >= 0; i--) {
       const k = pickups[i];
