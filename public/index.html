@@ -1011,10 +1011,13 @@ function drawHud(now) {
 
   if (joined && mine && mine.alive && phase === 'play' && meEntry) {
     const am = localAmmo();
-    ctx.textAlign = 'center'; ctx.font = '800 15px system-ui';
-    ctx.fillStyle = am === 0 ? '#f87171' : am <= 8 ? '#fbbf24' : '#fde68a';
-    ctx.fillText(`AMMO ${am} / ${MAXAMMO}`, W / 2, H - 62);
-    let yy = H - 84;
+    const ax = W / 2 - 130, ay = H - 26;
+    ctx.fillStyle = 'rgba(10,18,14,.75)'; ctx.fillRect(ax - 3, ay - 3, 266, 22);
+    ctx.fillStyle = am === 0 ? '#ef4444' : am <= 12 ? '#f59e0b' : '#facc15'; ctx.fillRect(ax, ay, 260 * Math.min(1, am / MAXAMMO), 16);
+    ctx.textAlign = 'center'; ctx.font = '800 12px system-ui'; ctx.fillStyle = am === 0 ? '#fff' : '#3b2a05';
+    ctx.fillText(`AMMO ${am} / ${MAXAMMO}`, W / 2, ay + 12);
+    ctx.font = '800 15px system-ui';
+    let yy = H - 64;
     if (predBoost > 0) { ctx.fillStyle = '#22d3ee'; ctx.fillText(`SPEED BOOST ${(predBoost / 60).toFixed(1)}s`, W / 2, yy); yy -= 22; }
     if (inSwamp(mine.x, mine.y)) { ctx.fillStyle = '#a3b84a'; ctx.fillText('SWAMP - SLOWED', W / 2, yy); yy -= 22; }
     if (am === 0 && Math.floor(now / 350) % 2 === 0) { ctx.fillStyle = '#f87171'; ctx.font = '800 20px system-ui'; ctx.fillText('OUT OF AMMO - grab an ammo crate!', W / 2, yy - 6); }
