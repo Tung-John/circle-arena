@@ -1,0 +1,13 @@
+{
+  "name": "circle-arena",
+  "version": "1.0.0",
+  "description": "Multiplayer 2D shooter battle royale with a shrinking circle",
+  "main": "server.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
