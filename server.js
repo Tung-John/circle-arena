@@ -22,15 +22,15 @@ const BSPEED = 950;
 const BLIFE = 0.8;
 const BDMG = 18;
 const FIRE_CD = 0.2;
-const MAXHP = 200;
+const MAXHP = 300;
 const MAX_LAG_MS = 300;
-const MAXAMMO = 90;
+const MAXAMMO = 120;
 const BOOST_MUL = 1.5;
 const BOOST_STEPS = 360;
 const SWAMP_MUL = 0.45;
-const START_AMMO = 45;
-const AMMO_PACK = 25;
-const HEAL_PACK = 60;
+const START_AMMO = 60;
+const AMMO_PACK = 30;
+const HEAL_PACK = 90;
 const PICK_R = PR + 16;
 const MAX_PICKUPS = 26;
 const PK_RESPAWN = 5;
@@ -469,7 +469,7 @@ function simulate() {
     pkTimer = 0;
     if (pickups.length < MAX_PICKUPS) spawnRandomPickup(((r) => (r < 0.5 ? 0 : r < 0.8 ? 1 : 2))(Math.random()), true);
   }
-  const dps = 6 + Math.min(zone.idx, 5) * 4;
+  const dps = 8 + Math.min(zone.idx, 5) * 5;
   const tEnd = simT + DTMS;
 
   for (const p of players.values()) {
@@ -588,7 +588,7 @@ function tick() {
     broadcast({
       t: 'r',
       p: [...players.values()].map((p) => ({
-        id: p.id, name: p.name, color: p.color, style: p.style, skin: p.skin, kills: p.kills, bot: p.bot ? 1 : 0, ig: p.inGame ? 1 : 0, ready: p.bot || p.ready ? 1 : 0, al: p.alive ? 1 : 0
+        id: p.id, name: p.name, color: p.color, style: p.style, skin: p.skin, kills: p.kills, wp: p.wp, bot: p.bot ? 1 : 0, ig: p.inGame ? 1 : 0, ready: p.bot || p.ready ? 1 : 0, al: p.alive ? 1 : 0
       }))
     });
   }
@@ -598,9 +598,15 @@ function tick() {
   tickN++;
 }
 
+function freeWeapon() {
+  const used = new Set([...players.values()].map((p) => p.wp));
+  for (let i = 0; i < 16; i++) if (!used.has(i)) return i;
+  return 0;
+}
+
 function addPlayer(id, name, color, style, skin, bot) {
   const p = {
-    id, name, color, style, skin, bot,
+    id, name, color, style, skin, bot, wp: freeWeapon(),
     x: 0, y: 0, a: 0, hp: MAXHP, alive: false, inGame: false, kills: 0, cd: 0, ready: false, ammo: 0, boost: 0,
     q: [], last: null, debt: 0, seq: 0, lag: 0, hist: []
   };
@@ -687,7 +693,8 @@ wss.on('connection', (ws, req) => {
       });
     } else if (m.t === 'join') {
       if (players.has(id) || players.size >= MAX_PLAYERS) return;
-      const name = String(m.name || 'Player').replace(/[<>]/g, '').trim().slice(0, 14) || 'Player';
+      const name = String(m.name || '').replace(/[<>]/g, '').trim().slice(0, 14);
+      if (!name) return;
       const color = /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#3b82f6';
       const style = clamp(Math.floor(Number(m.style) || 0), 0, 6);
       const skin = clamp(Math.floor(Number(m.skin) || 0), 0, 4);
