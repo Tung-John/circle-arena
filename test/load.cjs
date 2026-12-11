@@ -16,7 +16,7 @@ let winners = [];
 
 function mk(i) {
   const c = {
-    i, id: null, ws: new WebSocket(`ws://localhost:${PORT}`), off: null, seq: 0, phase: 'lobby',
+    i, id: null, ws: new WebSocket(process.env.WS_URL || `ws://localhost:${PORT}`), off: null, seq: 0, phase: 'lobby',
     me: null, others: [], sentAt: new Map(), rtts: [], snaps: 0, bytes: 0, lastSnap: 0, gaps: [], alive: false,
     pos: { x: 0, y: 0 }, t0: Date.now()
   };
@@ -94,7 +94,7 @@ setTimeout(() => {
     downKBpsPerClient: Math.round(clients.reduce((a, c) => a + c.bytes, 0) / N / secs / 102.4) / 10,
     roundsSeen: rounds, killsSeenByClient0: kills, winners
   };
-  http.get(`http://localhost:${PORT}/stats`, (r) => {
+  (process.env.STATS_URL ? require('https') : http).get(process.env.STATS_URL || `http://localhost:${PORT}/stats`, (r) => {
     let b = '';
     r.on('data', (d) => (b += d));
     r.on('end', () => { out.server = JSON.parse(b); console.log(JSON.stringify(out, null, 1)); process.exit(0); });

@@ -22,15 +22,15 @@ const BSPEED = 950;
 const BLIFE = 0.8;
 const BDMG = 18;
 const FIRE_CD = 0.2;
-const MAXHP = 100;
+const MAXHP = 200;
 const MAX_LAG_MS = 300;
-const MAXAMMO = 60;
+const MAXAMMO = 90;
 const BOOST_MUL = 1.5;
 const BOOST_STEPS = 360;
 const SWAMP_MUL = 0.45;
-const START_AMMO = 30;
-const AMMO_PACK = 20;
-const HEAL_PACK = 35;
+const START_AMMO = 45;
+const AMMO_PACK = 25;
+const HEAL_PACK = 60;
 const PICK_R = PR + 16;
 const MAX_PICKUPS = 26;
 const PK_RESPAWN = 5;
@@ -414,7 +414,7 @@ function botThink(p) {
     input.dx = Math.cos(a) * fwd + Math.cos(a + Math.PI / 2) * p.strafe * 0.8;
     input.dy = Math.sin(a) * fwd + Math.sin(a + Math.PI / 2) * p.strafe * 0.8;
   }
-  const wantType = p.ammo < 8 ? 0 : p.hp < 45 ? 1 : -1;
+  const wantType = p.ammo < 8 ? 0 : p.hp < MAXHP * 0.45 ? 1 : -1;
   if (wantType >= 0 && !(outsideNow || dzc > cr - 90)) {
     let best = null;
     let bdd = 700;
@@ -469,7 +469,7 @@ function simulate() {
     pkTimer = 0;
     if (pickups.length < MAX_PICKUPS) spawnRandomPickup(((r) => (r < 0.5 ? 0 : r < 0.8 ? 1 : 2))(Math.random()), true);
   }
-  const dps = 4 + Math.min(zone.idx, 5) * 3;
+  const dps = 6 + Math.min(zone.idx, 5) * 4;
   const tEnd = simT + DTMS;
 
   for (const p of players.values()) {
@@ -660,7 +660,7 @@ wss.on('connection', (ws, req) => {
   if (req.socket && req.socket.setNoDelay) req.socket.setNoDelay(true);
   const id = 'p' + nextId++;
   ws.pid = id;
-  ws.send(JSON.stringify({ t: 'w', id, arenaR: ARENA_R }));
+  ws.send(JSON.stringify({ t: 'w', id, arenaR: ARENA_R, maxhp: MAXHP }));
   ws.send(JSON.stringify(rocksMsg()));
   ws.send(JSON.stringify(pickupsMsg()));
   rosterDirty = true;
